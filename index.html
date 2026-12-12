@@ -951,7 +951,7 @@
           <div class="hero-pills">
             <span class="hpill">자산 <b class="mono" id="heroAssets">&mdash;</b>원</span>
             <span class="hpill debt">부채 <b class="mono" id="heroDebt">&mdash;</b>원</span>
-            <span class="hpill" id="heroCardSpend">11월 카드 지출 &mdash;</span>
+            <span class="hpill" id="heroCardSpend">카드 지출 &mdash;</span>
           </div>
         </div>
         <div class="hero-side">
@@ -1303,7 +1303,8 @@
 
     <div class="foot">
       <p>
-        · 이 페이지는 뱅크샐러드 자산 화면을 옮겨 만든 <strong>개인용 계산기</strong>예요. 사진에 안 보인 입출금 계좌는 합계가 맞도록 역산해 넣었어요.<br>
+        · 이 페이지는 <strong>뱅크샐러드 자산 화면 캡처</strong>를 그대로 옮겨 만든 <strong>개인용 계산기</strong>예요.<br>
+        · <strong>카카오뱅크 계좌 4개</strong>는 이 대시보드에서 <strong>빼고</strong> 계산했어요. 뱅크샐러드 화면 금액과는 그만큼 차이가 나는 게 맞아요. 다시 넣고 싶으면 아래 종목·계좌 관리에서 '현금·예금'으로 추가하면 돼요.<br>
         · <strong>현 거주지 전세보증금</strong>은 뱅크샐러드 자산에는 안 잡히는 돈이라 따로 넣어 두었어요(이사 나갈 때 돌아오는 돈). 기존 전세대출이 있으면 그 금액을 부채로 넣으면 순자산과 가용 자금에서 저절로 빠져요.<br>
         · 대출 금리·한도, 취득세, 청약 조건은 은행·세무·청약 상담으로 확인해야 하는 값이라 여기서는 <strong>가정값</strong>으로 계산해요. 실제 조건과 다르면 입력값을 바꿔 주세요.<br>
         · 값을 고치면 이 브라우저에 자동 저장되고, 초기값으로 되돌리면 처음 불러온 원래 숫자로 돌아가요.
@@ -1542,6 +1543,12 @@ var DEFAULT_STATE = null;
       if (!raw) throw new Error('empty');
       var parsed = JSON.parse(raw);
       if (!parsed || parsed.v !== 1 || !Array.isArray(parsed.items)) throw new Error('bad');
+      /* 스냅샷 날짜가 바뀌었으면(새 뱅크샐러드 캡처 반영) 예전 숫자는 버리고 새 기본값으로 — 시뮬레이터 설정만 유지 */
+      if (parsed.dataDate && parsed.dataDate !== DEFAULT_STATE.dataDate) {
+        var fresh = clone(DEFAULT_STATE);
+        if (parsed.sim && typeof parsed.sim === 'object') fresh.sim = parsed.sim;
+        return migrate(fresh);
+      }
       return migrate(parsed);
     } catch (e) {
       return clone(DEFAULT_STATE);
@@ -1592,7 +1599,8 @@ var DEFAULT_STATE = null;
     $('heroNetEok').textContent = '약 ' + fmtKoreanShort(t.net);
     $('creditPill').textContent = state.creditScore;
     $('dataDate').textContent = state.dataDate;
-    $('heroCardSpend').textContent = '11월 카드 지출 ' + fmtWon(state.cardSpendThisMonth);
+    var spendMonth = parseInt(String(state.dataDate || '').slice(5, 7), 10);
+    $('heroCardSpend').textContent = (spendMonth ? spendMonth + '월' : '이번 달') + ' 카드 지출 ' + fmtWon(state.cardSpendThisMonth);
     $('donutTotal').textContent = fmtNum(t.assets) + '원';
     $('debtAmt').textContent = '-' + fmtNum(t.debt) + '원';
     var ring = $('creditRing');
